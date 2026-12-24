@@ -1,0 +1,86 @@
+{
+  "version": "1",
+  "attest_challenge_vector": {
+    "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "attest_input": "attestkit-v1-attest\nAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "client_data_hash_hex": "0d26bfe9e97c0a7966426f2b828ff7398d9c59382cd13c6903da35ec735cad76",
+    "client_data_hash_base64url": "DSa_6el8CnlmQm8rgo_3OY2cWTgs0TxpA9o17HNcrXY"
+  },
+  "request_vectors": [
+    {
+      "name": "post_json_with_auth_bound",
+      "description": "High-risk POST JSON transfer with Authorization header bound and default HTTPS port stripped",
+      "input": {
+        "method": "post",
+        "host": "API.Example.COM:443",
+        "raw_path_and_query": "/v1/transfers/tx-42?currency=BRL",
+        "content_type": "  Application/JSON; Charset=UTF-8  ",
+        "body_utf8": "{\"amount\":1500,\"to\":\"acct_99\"}",
+        "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig",
+        "bind_authorization": true,
+        "challenge_id": "v1.eyJpZCI6ImNoXzEifQ.mockhmac",
+        "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "timestamp": "1766542815",
+        "provider": "ios_app_attest",
+        "key_id": "k9_8-7aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789A"
+      },
+      "expected": {
+        "body_sha256_hex": "dbf576dfcc19b5283ffd47fe0264a7aa13949b457b91245f84c713411105252f",
+        "auth_sha256_hex": "c1991e4fd6b72d76be99daa4973de20c2bccdba0f6f0d7ef917e9a675cf068a6",
+        "canonical_string": "attestkit-v1\nPOST\napi.example.com\n/v1/transfers/tx-42?currency=BRL\napplication/json; charset=utf-8\ndbf576dfcc19b5283ffd47fe0264a7aa13949b457b91245f84c713411105252f\nc1991e4fd6b72d76be99daa4973de20c2bccdba0f6f0d7ef917e9a675cf068a6\nv1.eyJpZCI6ImNoXzEifQ.mockhmac\nAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\n1766542815\nios_app_attest\nk9_8-7aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789A",
+        "request_hash_hex": "51716997f403ab26a2283ddecceab955a09603df8a69d00b33959c60fee13920",
+        "request_hash_base64url": "UXFpl_QDqyaiKD3ezOq5VaCWA9-KadALM5WcYP7hOSA"
+      }
+    },
+    {
+      "name": "get_empty_body_percent_encoded_query",
+      "description": "Bodyless GET preserving %2F, %20, +, duplicate query params, and non-default port",
+      "input": {
+        "method": "GET",
+        "host": "api.example.com:8443",
+        "raw_path_and_query": "/v1/items/foo%2Fbar%20baz?tag=a+b&tag=c%20d&q=%E2%9C%93",
+        "content_type": "",
+        "body_utf8": "",
+        "authorization": "",
+        "bind_authorization": false,
+        "challenge_id": "v1.eyJpZCI6ImNoXzIifQ.mockhmac",
+        "nonce": "f_7-f_7-f_7-f_7-f_7-f_7-f_7-f_7-f_7-f_7-f_4",
+        "timestamp": "",
+        "provider": "android_key_attestation",
+        "key_id": "AndroidKeyIdBase64UrlNoPad0123456789ABCDEFG"
+      },
+      "expected": {
+        "body_sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "auth_sha256_hex": "",
+        "canonical_string": "attestkit-v1\nGET\napi.example.com:8443\n/v1/items/foo%2Fbar%20baz?tag=a+b&tag=c%20d&q=%E2%9C%93\n\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\nv1.eyJpZCI6ImNoXzIifQ.mockhmac\nf_7-f_7-f_7-f_7-f_7-f_7-f_7-f_7-f_7-f_7-f_4\n\nandroid_key_attestation\nAndroidKeyIdBase64UrlNoPad0123456789ABCDEFG",
+        "request_hash_hex": "5195d8ea076a005dbbc306213fe2b400fd442376769b5f537cc74078ff18503d",
+        "request_hash_base64url": "UZXY6gdqAF27wwYhP-K0AP1EI3Z2m19TfMdAeP8YUD0"
+      }
+    },
+    {
+      "name": "play_integrity_keyless_trailing_question_mark",
+      "description": "Keyless Android Play Integrity request preserving trailing ? and default :80 stripped",
+      "input": {
+        "method": "PUT",
+        "host": "edge.example.com:80",
+        "raw_path_and_query": "/v1/profile?",
+        "content_type": "application/octet-stream",
+        "body_utf8": "raw-bytes-payload",
+        "authorization": "Bearer ignored-when-unbound",
+        "bind_authorization": false,
+        "challenge_id": "v1.eyJpZCI6ImNoXzMifQ.mockhmac",
+        "nonce": "MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI",
+        "timestamp": "1766542900",
+        "provider": "android_play_integrity",
+        "key_id": ""
+      },
+      "expected": {
+        "body_sha256_hex": "d14b6d9f2b941e5768b4ff581c3167c2dbed65b3b75e35109055b068a846da51",
+        "auth_sha256_hex": "",
+        "canonical_string": "attestkit-v1\nPUT\nedge.example.com\n/v1/profile?\napplication/octet-stream\nd14b6d9f2b941e5768b4ff581c3167c2dbed65b3b75e35109055b068a846da51\n\nv1.eyJpZCI6ImNoXzMifQ.mockhmac\nMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI\n1766542900\nandroid_play_integrity\n",
+        "request_hash_hex": "cce1f2e54fb3130dca735e50588598b901a6645092bfc866776ce462588b6994",
+        "request_hash_base64url": "zOHy5U-zEw3Kc15QWIWYuQGmZFCSv8hmd2zkYliLaZQ"
+      }
+    }
+  ]
+}

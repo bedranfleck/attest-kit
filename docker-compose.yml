@@ -1,0 +1,24 @@
+services:
+  echo-api:
+    image: mendhak/http-https-echo:35
+    environment:
+      HTTP_PORT: "3000"
+
+  attestkit:
+    build:
+      context: .
+      args:
+        BUILD_TAGS: "attestkit_mock"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./examples/policy.mock.yaml:/etc/attestkit/policy.yaml:ro
+    command:
+      - proxy
+      - --http=:8080
+      - --upstream=http://echo-api:3000
+      - --policy=/etc/attestkit/policy.yaml
+      - --dev
+      - --mock
+    depends_on:
+      - echo-api

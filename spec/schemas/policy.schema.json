@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://attest-kit.dev/schemas/v1/policy.schema.json",
+  "title": "AttestKitPolicy",
+  "description": "Declarative route and global verification policy for AttestKit serve, proxy, and Envoy ext_authz modes.",
+  "type": "object",
+  "required": ["routes"],
+  "additionalProperties": false,
+  "properties": {
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_body_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10485760,
+          "default": 262144
+        },
+        "reject_dot_segments": {
+          "type": "boolean",
+          "default": true
+        },
+        "trust_proxy_headers": {
+          "type": "boolean",
+          "default": false
+        },
+        "unmatched_route": {
+          "type": "string",
+          "enum": ["fail_closed", "pass_through", "shadow"],
+          "default": "fail_closed"
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["match", "mode", "min_tier"],
+        "additionalProperties": false,
+        "properties": {
+          "match": {
+            "type": "string",
+            "description": "HTTP method and Go 1.22 parameterized path pattern, e.g. 'POST /v1/transfers/{id}'."
+          },
+          "enforcement": {
+            "type": "string",
+            "enum": ["shadow", "enforce"],
+            "default": "enforce"
+          },
+          "missing_headers": {
+            "type": "string",
+            "enum": ["allow_legacy", "degrade", "reject"],
+            "default": "reject"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["proof", "session", "either"]
+          },
+          "bind_authorization": {
+            "type": "boolean",
+            "default": false
+          },
+          "allowed_providers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ios_app_attest",
+                "android_key_attestation",
+                "android_play_integrity",
+                "mock"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "min_tier": {
+            "type": "string",
+            "enum": ["VERIFIED", "DEGRADED", "SUSPICIOUS"]
+          },
+          "allow_fail_open": {
+            "type": "boolean",
+            "default": false
+          },
+          "allow_sandbox": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_body_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10485760
+          },
+          "path_prefix": {
+            "type": "string",
+            "description": "Optional prefix stripped by an upstream proxy that must be restored before canonical verification."
+          }
+        }
+      }
+    }
+  }
+}

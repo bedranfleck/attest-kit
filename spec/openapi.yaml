@@ -1,0 +1,394 @@
+openapi: 3.1.0
+info:
+  title: AttestKit Wire Protocol
+  version: 0.1.0
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  description: |
+    Self-hostable mobile device attestation and anti-fraud verification API supporting
+    iOS App Attest, Android Hardware Key Attestation (no GMS required), and Android Play Integrity Standard.
+servers:
+  - url: https://attest.example.com
+paths:
+  /v1/challenges:
+    post:
+      operationId: createChallenge
+      summary: Issue a stateless HMAC-signed single-use challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChallengeRequest'
+      responses:
+        '200':
+          description: Stateless HMAC-signed challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChallengeResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /v1/attest:
+    post:
+      operationId: attestDevice
+      summary: Verify initial hardware attestation evidence and optionally mint a Mode B session JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttestRequest'
+      responses:
+        '200':
+          description: Attestation evaluated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttestResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+        '503':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /v1/sessions:
+    post:
+      operationId: mintSession
+      summary: Mint a short-lived Mode B ES256 session JWT using Mode A proof headers
+      parameters:
+        - $ref: '#/components/parameters/XAttestVersion'
+        - $ref: '#/components/parameters/XAttestMode'
+        - $ref: '#/components/parameters/XAttestProvider'
+        - $ref: '#/components/parameters/XAttestKeyId'
+        - $ref: '#/components/parameters/XAttestChallengeId'
+        - $ref: '#/components/parameters/XAttestTimestamp'
+        - $ref: '#/components/parameters/XAttestProof'
+      responses:
+        '200':
+          description: Session token minted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+        '403':
+          $ref: '#/components/responses/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /v1/verify:
+    post:
+      operationId: verifyRequest
+      summary: Sidecar HTTP verification endpoint for upstream gateways and non-Go backends
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyHTTPRequest'
+      responses:
+        '200':
+          description: Verification verdict computed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyHTTPResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /.well-known/jwks.json:
+    get:
+      operationId: getJWKS
+      summary: Public ES256 JSON Web Key Set for stateless Mode B session verification
+      responses:
+        '200':
+          description: JWKS document
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: public, max-age=300
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWKS'
+
+  /healthz:
+    get:
+      operationId: healthCheck
+      summary: Liveness check
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    const: ok
+
+components:
+  parameters:
+    XAttestVersion:
+      name: X-Attest-Version
+      in: header
+      required: true
+      schema:
+        type: string
+        const: '1'
+    XAttestMode:
+      name: X-Attest-Mode
+      in: header
+      required: true
+      schema:
+        type: string
+        enum: [proof, session]
+    XAttestProvider:
+      name: X-Attest-Provider
+      in: header
+      required: false
+      schema:
+        $ref: '#/components/schemas/Provider'
+    XAttestKeyId:
+      name: X-Attest-Key-Id
+      in: header
+      required: false
+      schema:
+        type: string
+    XAttestChallengeId:
+      name: X-Attest-Challenge-Id
+      in: header
+      required: false
+      schema:
+        type: string
+    XAttestTimestamp:
+      name: X-Attest-Timestamp
+      in: header
+      required: false
+      schema:
+        type: string
+    XAttestProof:
+      name: X-Attest-Proof
+      in: header
+      required: false
+      schema:
+        type: string
+
+  responses:
+    ErrorResponse:
+      description: Standardized AttestKit error response
+      headers:
+        X-Attest-Error:
+          schema:
+            $ref: '#/components/schemas/ErrorCode'
+        X-Attest-Remediation:
+          schema:
+            type: string
+        X-Attest-Correlation-Id:
+          schema:
+            type: string
+        Retry-After:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+  schemas:
+    Provider:
+      type: string
+      enum:
+        - ios_app_attest
+        - android_key_attestation
+        - android_play_integrity
+        - mock
+
+    ErrorCode:
+      type: string
+      enum:
+        - MISSING_PROOF
+        - INVALID_PROOF
+        - CHALLENGE_EXPIRED
+        - CHALLENGE_REPLAYED
+        - REATTEST_REQUIRED
+        - PROVIDER_NOT_ALLOWED
+        - TIER_INSUFFICIENT
+        - PAYLOAD_TOO_LARGE
+        - KEY_CONFLICT
+        - RATE_LIMITED
+        - UPSTREAM_UNAVAILABLE
+
+    ChallengeRequest:
+      type: object
+      required: [purpose, provider]
+      additionalProperties: false
+      properties:
+        purpose:
+          type: string
+          enum: [attest, assert]
+        provider:
+          $ref: '#/components/schemas/Provider'
+        key_id:
+          type: string
+          description: Required when purpose=assert for key-based providers.
+
+    ChallengeResponse:
+      type: object
+      required: [challenge_id, nonce, issued_at, expires_at]
+      additionalProperties: false
+      properties:
+        challenge_id:
+          type: string
+        nonce:
+          type: string
+          description: Unpadded base64url-encoded 32 random bytes.
+        issued_at:
+          type: integer
+          format: int64
+        expires_at:
+          type: integer
+          format: int64
+
+    AttestRequest:
+      type: object
+      required: [provider, challenge_id, nonce, app_id, evidence]
+      additionalProperties: false
+      properties:
+        provider:
+          $ref: '#/components/schemas/Provider'
+        challenge_id:
+          type: string
+        nonce:
+          type: string
+        app_id:
+          type: string
+        issue_session:
+          type: boolean
+          default: false
+        evidence:
+          type: object
+          description: Provider-specific cryptographic evidence payload.
+
+    AttestResponse:
+      type: object
+      required: [verdict]
+      additionalProperties: false
+      properties:
+        key_id:
+          type: string
+        verdict:
+          $ref: './schemas/trust-verdict.schema.json'
+        session_token:
+          type: string
+        session_expires_at:
+          type: integer
+          format: int64
+
+    SessionResponse:
+      type: object
+      required: [session_token, session_expires_at, verdict]
+      additionalProperties: false
+      properties:
+        session_token:
+          type: string
+        session_expires_at:
+          type: integer
+          format: int64
+        verdict:
+          $ref: './schemas/trust-verdict.schema.json'
+
+    VerifyHTTPRequest:
+      type: object
+      required: [method, host, request_uri, headers]
+      additionalProperties: false
+      properties:
+        method:
+          type: string
+        host:
+          type: string
+        request_uri:
+          type: string
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+        body_base64:
+          type: string
+          description: Standard base64 of exact raw HTTP request body bytes.
+
+    VerifyHTTPResponse:
+      type: object
+      required: [allowed, verdict]
+      additionalProperties: false
+      properties:
+        allowed:
+          type: boolean
+        status_code:
+          type: integer
+        error_code:
+          $ref: '#/components/schemas/ErrorCode'
+        verdict:
+          $ref: './schemas/trust-verdict.schema.json'
+        verdict_token:
+          type: string
+          description: Optional signed verdict token for zero-trust upstream forwarding.
+
+    ErrorEnvelope:
+      type: object
+      required: [error, message, correlation_id]
+      additionalProperties: false
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+        remediation_hint:
+          type: string
+        correlation_id:
+          type: string
+
+    JWKS:
+      type: object
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            required: [kty, crv, alg, use, kid, x, y]
+            properties:
+              kty:
+                type: string
+                const: EC
+              crv:
+                type: string
+                const: P-256
+              alg:
+                type: string
+                const: ES256
+              use:
+                type: string
+                const: sig
+              kid:
+                type: string
+              x:
+                type: string
+              y:
+                type: string

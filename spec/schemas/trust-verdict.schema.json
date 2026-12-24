@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://attest-kit.dev/schemas/v1/trust-verdict.schema.json",
+  "title": "TrustVerdict",
+  "description": "Normalized risk-tiered attestation verdict emitted by AttestKit verifiers across iOS App Attest, Android Hardware Key Attestation, Android Play Integrity, and Mock providers.",
+  "type": "object",
+  "required": [
+    "tier",
+    "provider",
+    "environment",
+    "hardware_backed",
+    "app_integrity",
+    "device_integrity",
+    "reason_codes",
+    "action_hint",
+    "verified_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "tier": {
+      "type": "string",
+      "enum": [
+        "VERIFIED",
+        "DEGRADED",
+        "UPSTREAM_FAIL_OPEN",
+        "SUSPICIOUS",
+        "INVALID"
+      ]
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "ios_app_attest",
+        "android_key_attestation",
+        "android_play_integrity",
+        "mock"
+      ]
+    },
+    "environment": {
+      "type": "string",
+      "enum": ["production", "sandbox", "mock"]
+    },
+    "key_id": {
+      "type": "string",
+      "description": "Base64url key identifier for key-based providers. Omitted for keyless providers such as Play Integrity."
+    },
+    "app_id": {
+      "type": "string",
+      "description": "Verified application identifier (TEAMID.bundleID on iOS, packageName on Android)."
+    },
+    "hardware_backed": {
+      "type": "boolean"
+    },
+    "security_level": {
+      "type": "string",
+      "enum": ["SECURE_ENCLAVE", "STRONGBOX", "TEE", "PLAY_MANAGED", "SOFTWARE", "UNKNOWN"]
+    },
+    "app_integrity": {
+      "type": "string",
+      "enum": ["VERIFIED", "UNVERIFIED", "UNRECOGNIZED", "UNKNOWN"]
+    },
+    "device_integrity": {
+      "type": "string",
+      "enum": ["STRONG", "DEVICE", "BASIC", "VIRTUAL", "COMPROMISED", "UNKNOWN"]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9_]+$"
+      },
+      "uniqueItems": true
+    },
+    "action_hint": {
+      "type": "string",
+      "enum": ["ALLOW", "STEP_UP_AUTH", "REVIEW", "BLOCK"]
+    },
+    "remediation_hint": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "REATTEST",
+        "PLAY_GET_INTEGRITY",
+        "PLAY_GET_STRONG_INTEGRITY",
+        "PLAY_GET_LICENSED",
+        "PLAY_CLOSE_ACCESS_RISK"
+      ]
+    },
+    "enforced": {
+      "type": "boolean",
+      "description": "False when evaluated in shadow (observe-only) mode."
+    },
+    "correlation_id": {
+      "type": "string"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

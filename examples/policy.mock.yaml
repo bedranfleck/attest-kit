@@ -1,0 +1,44 @@
+defaults:
+  max_body_bytes: 262144
+  reject_dot_segments: true
+  trust_proxy_headers: false
+  unmatched_route: fail_closed
+
+routes:
+  - match: "POST /v1/transfers/{id}"
+    enforcement: enforce
+    missing_headers: reject
+    mode: proof
+    bind_authorization: false
+    allowed_providers:
+      - ios_app_attest
+      - android_key_attestation
+      - android_play_integrity
+      - mock
+    min_tier: VERIFIED
+    allow_fail_open: false
+    allow_sandbox: true
+
+  - match: "POST /v1/auth/login"
+    enforcement: shadow
+    missing_headers: allow_legacy
+    mode: proof
+    allowed_providers:
+      - ios_app_attest
+      - android_key_attestation
+      - android_play_integrity
+      - mock
+    min_tier: DEGRADED
+    allow_fail_open: true
+    allow_sandbox: true
+
+  - match: "GET /v1/feed"
+    enforcement: enforce
+    mode: session
+    allowed_providers:
+      - ios_app_attest
+      - android_key_attestation
+      - android_play_integrity
+      - mock
+    min_tier: DEGRADED
+    allow_sandbox: true

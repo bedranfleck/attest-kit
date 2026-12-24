@@ -1,0 +1,24 @@
+# Binaries & build outputs
+bin/
+dist/
+*.exe
+*.out
+*.test
+coverage.out
+
+# Local secrets / dev keys
+*.pem
+*.p8
+*.key
+!spec/vectors/**
+.env
+.env.local
+
+# IDE & OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Go workspace / vendor
+vendor/
