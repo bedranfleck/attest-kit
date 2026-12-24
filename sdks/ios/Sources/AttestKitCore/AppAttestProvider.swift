@@ -27,7 +27,7 @@ public protocol AttestationProvider: Sendable {
 
 #if canImport(DeviceCheck)
 /// Native iOS 16+ Apple App Attest provider backed by DCAppAttestService (Secure Enclave).
-@available(iOS 16.0, macOS 13.0, *)
+@available(iOS 16.0, macOS 14.0, *)
 public final class AppAttestProvider: AttestationProvider, @unchecked Sendable {
     public let providerID: AttestProviderID = .iosAppAttest
     private let keyStore: KeyStorage
