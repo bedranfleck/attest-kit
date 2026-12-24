@@ -7,8 +7,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 // Enabled is false unless compiled with -tags attestkit_mock.

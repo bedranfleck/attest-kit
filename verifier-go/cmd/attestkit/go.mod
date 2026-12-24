@@ -1,11 +1,11 @@
-module github.com/attest-kit/attest-kit/verifier-go/cmd/attestkit
+module github.com/bedranfleck/attest-kit/verifier-go/cmd/attestkit
 
 go 1.25
 
 require (
-	github.com/attest-kit/attest-kit/verifier-go v0.0.0
-	github.com/attest-kit/attest-kit/verifier-go/adapters/postgres v0.0.0
-	github.com/attest-kit/attest-kit/verifier-go/adapters/redis v0.0.0
+	github.com/bedranfleck/attest-kit/verifier-go v0.0.0
+	github.com/bedranfleck/attest-kit/verifier-go/adapters/postgres v0.0.0
+	github.com/bedranfleck/attest-kit/verifier-go/adapters/redis v0.0.0
 	github.com/envoyproxy/go-control-plane/envoy v1.32.4
 	github.com/jackc/pgx/v5 v5.7.4
 	github.com/prometheus/client_golang v1.21.1
@@ -41,7 +41,7 @@ require (
 )
 
 replace (
-	github.com/attest-kit/attest-kit/verifier-go => ../..
-	github.com/attest-kit/attest-kit/verifier-go/adapters/postgres => ../../adapters/postgres
-	github.com/attest-kit/attest-kit/verifier-go/adapters/redis => ../../adapters/redis
+	github.com/bedranfleck/attest-kit/verifier-go => ../..
+	github.com/bedranfleck/attest-kit/verifier-go/adapters/postgres => ../../adapters/postgres
+	github.com/bedranfleck/attest-kit/verifier-go/adapters/redis => ../../adapters/redis
 )

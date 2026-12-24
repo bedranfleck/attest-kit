@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/session"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/session"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 func TestSessionIssueVerifyRotationAndHardening(t *testing.T) {

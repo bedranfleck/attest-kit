@@ -19,10 +19,10 @@ import (
 
 	"github.com/fxamacker/cbor/v2"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/canonical"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/apple"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/canonical"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/apple"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 type cmsTestContentInfo struct {

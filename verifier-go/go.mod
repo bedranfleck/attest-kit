@@ -1,4 +1,4 @@
-module github.com/attest-kit/attest-kit/verifier-go
+module github.com/bedranfleck/attest-kit/verifier-go
 
 go 1.24.3
 

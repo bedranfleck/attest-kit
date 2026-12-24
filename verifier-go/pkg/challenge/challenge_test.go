@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/challenge"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/challenge"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 func TestChallengeIssueRedeemAndReplay(t *testing.T) {

@@ -13,9 +13,9 @@ import (
 	"google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc/codes"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/canonical"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verifier"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/canonical"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verifier"
 )
 
 // extAuthzServer implements Envoy ext_authz v3 gRPC with hardened body-truncation

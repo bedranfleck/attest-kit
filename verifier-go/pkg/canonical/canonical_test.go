@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/canonical"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/canonical"
 )
 
 type goldenFile struct {

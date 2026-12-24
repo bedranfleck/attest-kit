@@ -11,7 +11,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
 )
 
 var _ store.SpentNonceStore = (*SpentNonceStore)(nil)

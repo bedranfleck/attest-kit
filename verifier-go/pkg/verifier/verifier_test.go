@@ -17,14 +17,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/canonical"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/challenge"
-	httpmw "github.com/attest-kit/attest-kit/verifier-go/pkg/middleware/http"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/mock"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/session"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verifier"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/canonical"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/challenge"
+	httpmw "github.com/bedranfleck/attest-kit/verifier-go/pkg/middleware/http"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/mock"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/session"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verifier"
 )
 
 func TestEndToEndHTTPModeAModeBShadowAndSpoofing(t *testing.T) {

@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/canonical"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/androidkey"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/canonical"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/androidkey"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 func wrapExplicit(tag int, inner []byte) []byte {

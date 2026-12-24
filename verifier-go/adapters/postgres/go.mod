@@ -1,9 +1,9 @@
-module github.com/attest-kit/attest-kit/verifier-go/adapters/postgres
+module github.com/bedranfleck/attest-kit/verifier-go/adapters/postgres
 
 go 1.25
 
 require (
-	github.com/attest-kit/attest-kit/verifier-go v0.0.0
+	github.com/bedranfleck/attest-kit/verifier-go v0.0.0
 	github.com/jackc/pgx/v5 v5.7.4
 )
 
@@ -19,4 +19,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace github.com/attest-kit/attest-kit/verifier-go => ../..
+replace github.com/bedranfleck/attest-kit/verifier-go => ../..

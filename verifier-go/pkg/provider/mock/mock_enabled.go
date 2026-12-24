@@ -18,8 +18,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 // Enabled reports whether the binary was built with -tags attestkit_mock.

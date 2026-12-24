@@ -14,15 +14,15 @@ import (
 	"sync"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/canonical"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/challenge"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/androidkey"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/apple"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/mock"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/playintegrity"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/session"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/canonical"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/challenge"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/androidkey"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/apple"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/mock"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/playintegrity"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/session"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 // MetricsObserver receives verification telemetry without coupling pkg/verifier to Prometheus.

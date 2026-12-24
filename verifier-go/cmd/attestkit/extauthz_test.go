@@ -9,11 +9,11 @@ import (
 	authv3 "github.com/envoyproxy/go-control-plane/envoy/service/auth/v3"
 	"google.golang.org/grpc/codes"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/challenge"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/session"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verifier"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/challenge"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/session"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verifier"
 )
 
 func TestExtAuthzPartialBodyRejectionAndHeaderSpoofing(t *testing.T) {

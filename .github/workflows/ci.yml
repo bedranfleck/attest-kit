@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier-go-core:
+    name: Core Verifier Library (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: verifier-go
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache-dependency-path: verifier-go/go.sum
+
+      - name: Vet (production build)
+        run: go vet ./...
+
+      - name: Test with race detector (production build, mock compiled out)
+        run: go test -v -race ./...
+
+      - name: Vet (mock build)
+        run: go vet -tags attestkit_mock ./...
+
+      - name: Test with race detector (mock integration suite)
+        run: go test -v -race -tags attestkit_mock ./...
+
+  adapters:
+    name: Storage Adapters (Redis & Postgres)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        adapter: [redis, postgres]
+    defaults:
+      run:
+        working-directory: verifier-go/adapters/${{ matrix.adapter }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache-dependency-path: verifier-go/adapters/${{ matrix.adapter }}/go.sum
+
+      - name: Vet & Build
+        run: |
+          go vet ./...
+          go build ./...
+
+  attestkit-cli:
+    name: Unified CLI, Envoy ext_authz & Smoke Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: verifier-go/cmd/attestkit
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache-dependency-path: verifier-go/cmd/attestkit/go.sum
+
+      - name: Vet & Test (including Envoy ext_authz hardening)
+        run: |
+          go vet ./...
+          go test -v -race ./...
+
+      - name: Build production and mock binaries
+        run: |
+          go build -o /tmp/attestkit-prod .
+          go build -tags attestkit_mock -o /tmp/attestkit-mock .
+
+      - name: Verify production binary compiles out mock provider
+        run: |
+          /tmp/attestkit-prod doctor --policy ../../../examples/policy.mock.yaml
+          if /tmp/attestkit-prod serve --dev --mock --policy ../../../examples/policy.mock.yaml; then
+            echo "ERROR: production binary unexpectedly enabled mock provider"
+            exit 1
+          fi
+
+      - name: Live E2E proxy smoke test
+        run: |
+          python3 - <<'PY' >/tmp/echo.log 2>&1 &
+          import http.server, json
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  self.send_response(200); self.end_headers()
+              def do_POST(self):
+                  ln = int(self.headers.get("Content-Length", 0))
+                  body = self.rfile.read(ln).decode("utf-8", "replace")
+                  self.send_response(200)
+                  self.send_header("Content-Type", "application/json")
+                  self.end_headers()
+                  self.wfile.write(json.dumps({
+                      "path": self.path,
+                      "body": body,
+                      "tier": self.headers.get("X-Attest-Verdict-Tier"),
+                      "enforced": self.headers.get("X-Attest-Verdict-Enforced"),
+                      "has_token": bool(self.headers.get("X-Attest-Verdict-Token")),
+                  }).encode())
+              def log_message(self, *args): pass
+          http.server.HTTPServer(("127.0.0.1", 13000), H).serve_forever()
+          PY
+          ECHO_PID=$!
+
+          /tmp/attestkit-mock proxy \
+            --http 127.0.0.1:18080 \
+            --upstream http://127.0.0.1:13000 \
+            --policy ../../../examples/policy.mock.yaml \
+            --dev --mock >/tmp/proxy.log 2>&1 &
+          PROXY_PID=$!
+          trap "kill $ECHO_PID $PROXY_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 50); do
+            if curl -sf http://127.0.0.1:13000/ >/dev/null && curl -sf http://127.0.0.1:18080/healthz >/dev/null; then
+              break
+            fi
+            sleep 0.1
+          done
+
+          OUT=$(/tmp/attestkit-mock mock-sign --base-url http://127.0.0.1:18080 --send)
+          echo "$OUT"
+          echo "$OUT" | grep -q '"tier": "VERIFIED"'
+          echo "$OUT" | grep -q '"has_token": true'
+
+          # Unsigned enforced request must fail with 401
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:18080/v1/transfers/tx-unauth -d '{"amount":1}')
+          test "$STATUS" -eq 401
+
+          # JWKS & Prometheus metrics
+          curl -sf http://127.0.0.1:18080/.well-known/jwks.json | grep -q '"alg":"ES256"'
+          curl -sf http://127.0.0.1:18080/metrics | grep -q '^attestkit_verifications_total'
+
+  spec-validation:
+    name: Spec & Schema Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON Schemas, Golden Vectors, and YAML Contracts
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, yaml
+
+          for p in sorted(pathlib.Path("spec").rglob("*.json")):
+              json.loads(p.read_text(encoding="utf-8"))
+              print(f"OK JSON: {p}")
+
+          for p in [pathlib.Path("spec/openapi.yaml"), pathlib.Path("examples/policy.mock.yaml")]:
+              doc = yaml.safe_load(p.read_text(encoding="utf-8"))
+              assert isinstance(doc, dict) and len(doc) > 0, f"empty yaml: {p}"
+              print(f"OK YAML: {p}")
+          PY
+
+  docker-build:
+    name: Docker Image Build (Production)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production distroless image
+        run: docker build -t attestkit:ci .

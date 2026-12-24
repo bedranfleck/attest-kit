@@ -19,8 +19,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 // Apple App Attest Receipt ASN.1 attribute types (RFC-defined in Apple documentation).

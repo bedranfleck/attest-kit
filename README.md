@@ -14,6 +14,12 @@ AttestKit unifies **Android Hardware Key Attestation** (zero Google Play Service
 
 ---
 
+## Install (Go Library)
+
+```bash
+go get github.com/bedranfleck/attest-kit/verifier-go
+```
+
 ## 5-Minute Quickstart (Mock Mode)
 
 ```bash

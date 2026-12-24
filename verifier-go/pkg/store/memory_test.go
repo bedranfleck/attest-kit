@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/store"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/store"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 func TestAdvanceWindow32EdgeCases(t *testing.T) {

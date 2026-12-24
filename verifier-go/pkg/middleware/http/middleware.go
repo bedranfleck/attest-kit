@@ -14,10 +14,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/canonical"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/challenge"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verifier"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/canonical"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/challenge"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verifier"
 )
 
 type ctxKey struct{}

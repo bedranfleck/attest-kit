@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/provider/playintegrity"
-	"github.com/attest-kit/attest-kit/verifier-go/pkg/verdict"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/provider/playintegrity"
+	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verdict"
 )
 
 type stubDecoder struct {
