@@ -22,3 +22,10 @@ coverage.out
 
 # Go workspace / vendor
 vendor/
+
+# SwiftPM & Gradle builds
+.build/
+.swiftpm/
+.gradle/
+**/build/
+local.properties

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Exclude local AttestKit preferences from Android Auto Backup so device restores never copy orphaned key IDs. -->
+    <application
+        android:dataExtractionRules="@xml/attestkit_data_extraction_rules"
+        android:fullBackupContent="@xml/attestkit_backup_rules" />
+</manifest>

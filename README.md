@@ -49,6 +49,13 @@ Inspect live Prometheus metrics at `http://localhost:8080/metrics` and ES256 JWK
 
 ---
 
+## Mobile SDKs
+
+- **iOS 16+ (SwiftPM — `sdks/ios`):** `AttestKitCore` (actor-based single-flight lifecycle, bundled `PrivacyInfo.xcprivacy`, hardened `AfterFirstUnlockThisDeviceOnly` Keychain + uninstall sentinel), `AttestKitURLSession`, and compile-time isolated `AttestKitTesting`.
+- **Android API 24+ (Gradle Kotlin — `sdks/android`):** `:core` (pure Kotlin, zero API 26+ deps), `:key-attestation` (StrongBox auto-upgrade on API 28+ → TEE fallback cached per `Build.FINGERPRINT`, 2s `Mutex` serialization, Auto Backup exclusion rules), `:play-integrity` (Standard API + remediation dialogs + GrapheneOS-safe `AndroidProviderRouter`), `:okhttp` (safe replayable body snapshotting + single-retry `REATTEST_REQUIRED`), and `:testing`.
+
+---
+
 ## Repository Layout
 
 ```text
@@ -58,6 +65,9 @@ attest-kit/
 │   ├── adapters/redis/    # Redis SETNX SpentNonceStore
 │   ├── adapters/postgres/ # Durable DeviceKeyStore + atomic 32-bit counter + receipt lease
 │   └── cmd/attestkit/     # Unified CLI: serve (HTTP + Envoy ext_authz), proxy, doctor, inspect
+├── sdks/
+│   ├── ios/               # SwiftPM: AttestKitCore, AttestKitURLSession, AttestKitTesting
+│   └── android/           # Gradle: core, key-attestation, play-integrity, okhttp, testing
 └── docker-compose.yml     # Local 5-minute quickstart
 ```
 
