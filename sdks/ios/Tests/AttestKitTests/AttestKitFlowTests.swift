@@ -1,6 +1,9 @@
 import AttestKitCore
 import AttestKitTesting
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import XCTest
 
 private final class StubTransport: AttestTransport, @unchecked Sendable {

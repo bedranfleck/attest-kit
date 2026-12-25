@@ -1,4 +1,8 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// Normative AttestKit v1 canonical signing implementation matching spec/canonical-signing.md.

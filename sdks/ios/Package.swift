@@ -22,9 +22,17 @@ let package = Package(
             targets: ["AttestKitTesting"]
         ),
     ],
+    dependencies: [
+        // Used exclusively on Linux CI via `.when(platforms: [.linux])`.
+        // Apple platforms (iOS/macOS) compile directly against system CryptoKit.
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.10.0"),
+    ],
     targets: [
         .target(
             name: "AttestKitCore",
+            dependencies: [
+                .product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])),
+            ],
             resources: [
                 .copy("Resources/PrivacyInfo.xcprivacy"),
             ]
@@ -35,7 +43,10 @@ let package = Package(
         ),
         .target(
             name: "AttestKitTesting",
-            dependencies: ["AttestKitCore"]
+            dependencies: [
+                "AttestKitCore",
+                .product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.linux])),
+            ]
         ),
         .testTarget(
             name: "AttestKitTests",

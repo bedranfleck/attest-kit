@@ -1,5 +1,8 @@
 import AttestKitCore
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// High-level URLSession wrapper for AttestKit Mode A (per-request proof with automatic
 /// single-retry REATTEST_REQUIRED recovery) and Mode B (stateless ES256 session JWT).
@@ -92,7 +95,24 @@ public final class AttestKitURLSession: @unchecked Sendable {
     }
 
     private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        #if canImport(FoundationNetworking)
+        let (data, response): (Data, URLResponse) = try await withCheckedThrowingContinuation { continuation in
+            let task = session.dataTask(with: request) { data, response, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                guard let response else {
+                    continuation.resume(throwing: AttestError.networkError("empty response"))
+                    return
+                }
+                continuation.resume(returning: (data ?? Data(), response))
+            }
+            task.resume()
+        }
+        #else
         let (data, response) = try await session.data(for: request)
+        #endif
         guard let httpResp = response as? HTTPURLResponse else {
             throw AttestError.networkError("non-HTTP response")
         }

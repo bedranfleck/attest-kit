@@ -1,5 +1,9 @@
 import AttestKitCore
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
 import Foundation
 
 /// Compile-time isolated mock attestation provider (lives exclusively in `AttestKitTesting`).
