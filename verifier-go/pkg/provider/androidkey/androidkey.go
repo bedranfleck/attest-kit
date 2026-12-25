@@ -102,7 +102,11 @@ type AttestResult struct {
 // NewVerifier creates a hardened Android Key Attestation verifier.
 func NewVerifier(cfg Config) (*Verifier, error) {
 	if cfg.RootPool == nil {
-		return nil, errors.New("androidkey verifier requires RootPool")
+		pool, err := DefaultGoogleRootPool()
+		if err != nil {
+			return nil, fmt.Errorf("load default google android root pool: %w", err)
+		}
+		cfg.RootPool = pool
 	}
 	if len(cfg.AllowedPackages) == 0 {
 		return nil, errors.New("androidkey verifier requires at least one AllowedPackage")

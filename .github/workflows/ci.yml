@@ -160,11 +160,16 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, yaml
 
-          for p in sorted(pathlib.Path("spec").rglob("*.json")):
+          for p in sorted(list(pathlib.Path("spec").rglob("*.json")) + list(pathlib.Path("deploy").rglob("*.json"))):
               json.loads(p.read_text(encoding="utf-8"))
               print(f"OK JSON: {p}")
 
-          for p in [pathlib.Path("spec/openapi.yaml"), pathlib.Path("examples/policy.mock.yaml")]:
+          for p in [
+              pathlib.Path("spec/openapi.yaml"),
+              pathlib.Path("examples/policy.mock.yaml"),
+              pathlib.Path("deploy/prometheus/prometheus.yml"),
+              pathlib.Path("deploy/envoy/envoy.yaml"),
+          ]:
               doc = yaml.safe_load(p.read_text(encoding="utf-8"))
               assert isinstance(doc, dict) and len(doc) > 0, f"empty yaml: {p}"
               print(f"OK YAML: {p}")

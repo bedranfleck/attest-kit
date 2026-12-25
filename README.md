@@ -61,15 +61,26 @@ Inspect live Prometheus metrics at `http://localhost:8080/metrics` and ES256 JWK
 ```text
 attest-kit/
 ├── spec/                  # OpenAPI 3.1, JSON Schemas, canonical-signing.md, golden test vectors
-├── verifier-go/           # Lean core Go library (pkg/)
+├── verifier-go/           # Lean core Go library (pkg/) + embedded official Apple & Google roots
 │   ├── adapters/redis/    # Redis SETNX SpentNonceStore
 │   ├── adapters/postgres/ # Durable DeviceKeyStore + atomic 32-bit counter + receipt lease
 │   └── cmd/attestkit/     # Unified CLI: serve (HTTP + Envoy ext_authz), proxy, doctor, inspect
 ├── sdks/
 │   ├── ios/               # SwiftPM: AttestKitCore, AttestKitURLSession, AttestKitTesting
 │   └── android/           # Gradle: core, key-attestation, play-integrity, okhttp, testing
+├── deploy/                # Grafana dashboard JSON, Prometheus scrape config, hardened Envoy YAML
+├── docs/                  # Threat model, rollout playbook, Envoy, GrapheneOS, store review, JWKS
 └── docker-compose.yml     # Local 5-minute quickstart
 ```
+
+## Documentation
+
+- [Threat Model](docs/threat-model.md)
+- [Safe 3-Week Rollout Playbook](docs/safe-rollout-playbook.md)
+- [Envoy `ext_authz` v3 Hardening Guide](docs/envoy-ext-authz-hardening.md)
+- [Custom ROMs (GrapheneOS) & Non-GMS Android](docs/custom-roms-grapheneos.md)
+- [Privacy, App Store Review & Play Data Safety](docs/privacy-and-store-review.md)
+- [Mode B Stateless JWKS Recipes (Node & Python)](docs/jwks-recipes.md)
 
 ## License
 

@@ -91,11 +91,24 @@ func NewVerifier(cfg Config) (*Verifier, error) {
 	if len(cfg.AllowedAppIDs) == 0 {
 		return nil, errors.New("apple verifier requires at least one allowed app_id")
 	}
+	customAttestPool := cfg.AttestRootPool != nil
 	if cfg.AttestRootPool == nil {
-		return nil, errors.New("apple verifier requires AttestRootPool")
+		pool, err := DefaultAttestRootPool()
+		if err != nil {
+			return nil, fmt.Errorf("load default apple attest root pool: %w", err)
+		}
+		cfg.AttestRootPool = pool
 	}
 	if cfg.ReceiptRootPool == nil {
-		cfg.ReceiptRootPool = cfg.AttestRootPool
+		if customAttestPool {
+			cfg.ReceiptRootPool = cfg.AttestRootPool
+		} else {
+			pool, err := DefaultReceiptRootPool()
+			if err != nil {
+				return nil, fmt.Errorf("load default apple receipt root pool: %w", err)
+			}
+			cfg.ReceiptRootPool = pool
+		}
 	}
 	if cfg.RequireReceiptVerification == nil {
 		t := true

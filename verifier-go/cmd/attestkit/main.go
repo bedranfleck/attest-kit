@@ -92,18 +92,22 @@ Usage:
 }
 
 type runtimeFlags struct {
-	httpAddr       string
-	envoyGRPCAddr  string
-	policyPath     string
-	hmacSecret     string
-	sessionKeyPEM  string
-	sessionKID     string
-	issuer         string
-	audience       string
-	redisURL       string
-	postgresURL    string
-	allowDevMode   bool
-	enableMock     bool
+	httpAddr              string
+	envoyGRPCAddr         string
+	policyPath            string
+	hmacSecret            string
+	sessionKeyPEM         string
+	sessionKID            string
+	issuer                string
+	audience              string
+	redisURL              string
+	postgresURL           string
+	appleAppIDs           string
+	androidPackages       string
+	androidSigningDigests string
+	allowedBootKeys       string
+	allowDevMode          bool
+	enableMock            bool
 }
 
 func bindRuntimeFlags(fs *flag.FlagSet) *runtimeFlags {
@@ -118,6 +122,10 @@ func bindRuntimeFlags(fs *flag.FlagSet) *runtimeFlags {
 	fs.StringVar(&f.audience, "audience", "https://api.local", "Mode B JWT aud claim")
 	fs.StringVar(&f.redisURL, "redis-url", os.Getenv("ATTESTKIT_REDIS_URL"), "Optional Redis URL for SpentNonceStore")
 	fs.StringVar(&f.postgresURL, "postgres-url", os.Getenv("ATTESTKIT_POSTGRES_URL"), "Optional PostgreSQL URL for durable DeviceKeyStore")
+	fs.StringVar(&f.appleAppIDs, "apple-app-ids", os.Getenv("ATTESTKIT_APPLE_APP_IDS"), "Comma-separated iOS App IDs (<TEAM_ID>.<BUNDLE_ID>) for Apple App Attest")
+	fs.StringVar(&f.androidPackages, "android-packages", os.Getenv("ATTESTKIT_ANDROID_PACKAGES"), "Comma-separated Android package names for Hardware Key Attestation")
+	fs.StringVar(&f.androidSigningDigests, "android-signing-digests", os.Getenv("ATTESTKIT_ANDROID_SIGNING_DIGESTS"), "Comma-separated lowercase hex SHA-256 APK signing certificate digests")
+	fs.StringVar(&f.allowedBootKeys, "allowed-boot-keys", os.Getenv("ATTESTKIT_ALLOWED_BOOT_KEYS"), "Comma-separated label=hex entries for trusted SelfSigned ROM verifiedBootKey hashes (e.g. grapheneos=<sha256>)")
 	fs.BoolVar(&f.allowDevMode, "dev", false, "Allow ephemeral dev signing keys and sandbox/mock attestations")
 	fs.BoolVar(&f.enableMock, "mock", false, "Enable mock provider (requires -tags attestkit_mock build)")
 	return f
@@ -253,6 +261,40 @@ func buildRuntime(ctx context.Context, f *runtimeFlags, reg prometheus.Registere
 		return nil, nil, cleanupAll, err
 	}
 
+	var appleProv *apple.Verifier
+	if ids := splitCSV(f.appleAppIDs); len(ids) > 0 {
+		appleProv, err = apple.NewVerifier(apple.Config{
+			AllowedAppIDs: ids,
+		})
+		if err != nil {
+			cleanupAll()
+			return nil, nil, cleanupAll, fmt.Errorf("init apple verifier: %w", err)
+		}
+		logger.Info("apple app attest provider enabled", "app_ids", ids)
+	}
+
+	var androidKeyProv *androidkey.Verifier
+	if pkgs := splitCSV(f.androidPackages); len(pkgs) > 0 {
+		digests := splitCSV(f.androidSigningDigests)
+		allowedPkgs := make([]androidkey.AllowedPackage, 0, len(pkgs))
+		for _, pkg := range pkgs {
+			allowedPkgs = append(allowedPkgs, androidkey.AllowedPackage{
+				PackageName:        pkg,
+				SigningCertDigests: digests,
+			})
+		}
+		bootKeys := parseBootKeys(f.allowedBootKeys)
+		androidKeyProv, err = androidkey.NewVerifier(androidkey.Config{
+			AllowedPackages:         allowedPkgs,
+			AllowedVerifiedBootKeys: bootKeys,
+		})
+		if err != nil {
+			cleanupAll()
+			return nil, nil, cleanupAll, fmt.Errorf("init androidkey verifier: %w", err)
+		}
+		logger.Info("android key attestation provider enabled", "packages", pkgs, "allowlisted_boot_keys", len(bootKeys))
+	}
+
 	var mockProv *mock.Verifier
 	if f.enableMock {
 		mockProv, err = mock.New()
@@ -268,6 +310,8 @@ func buildRuntime(ctx context.Context, f *runtimeFlags, reg prometheus.Registere
 		Challenges:           chMgr,
 		Sessions:             sessMgr,
 		Keys:                 keys,
+		Apple:                appleProv,
+		AndroidKey:           androidKeyProv,
 		Mock:                 mockProv,
 		Logger:               logger,
 		Metrics:              metrics,
@@ -475,8 +519,56 @@ func runDoctor(args []string) error {
 		fmt.Printf("  postgres:      OK\n")
 	}
 
+	appleRoots, err := apple.EmbeddedRootInfo()
+	if err != nil {
+		return fmt.Errorf("embedded apple roots failed: %w", err)
+	}
+	fmt.Printf("  apple_roots:   OK (%d embedded)\n", len(appleRoots))
+	for _, r := range appleRoots {
+		fmt.Printf("    - %s (expires %s, sha256=%s...)\n", r.Name, r.NotAfter.Format("2006-01-02"), r.SHA256Fingerprint[:16])
+	}
+
+	googleRoots, err := androidkey.EmbeddedRootInfo()
+	if err != nil {
+		return fmt.Errorf("embedded google android roots failed: %w", err)
+	}
+	fmt.Printf("  android_roots: OK (%d embedded)\n", len(googleRoots))
+	for _, r := range googleRoots {
+		if r.SupportedByGoX509 {
+			fmt.Printf("    - %s (expires %s, sha256=%s...)\n", r.Subject, r.NotAfter.Format("2006-01-02"), r.SHA256Fingerprint[:16])
+		} else {
+			fmt.Printf("    - %s (sha256=%s...)\n", r.Subject, r.SHA256Fingerprint[:16])
+		}
+	}
+
 	fmt.Println("All checks passed.")
 	return nil
+}
+
+func splitCSV(raw string) []string {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if s := strings.TrimSpace(p); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func parseBootKeys(raw string) map[string]string {
+	out := make(map[string]string)
+	for _, entry := range splitCSV(raw) {
+		if k, v, ok := strings.Cut(entry, "="); ok {
+			out[strings.ToLower(strings.TrimSpace(v))] = strings.TrimSpace(k)
+		} else {
+			out[strings.ToLower(entry)] = "custom_rom"
+		}
+	}
+	return out
 }
 
 func runInspect(args []string) error {
