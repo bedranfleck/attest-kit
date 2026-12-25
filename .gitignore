@@ -11,6 +11,7 @@ coverage.out
 *.p8
 *.key
 !spec/vectors/**
+!verifier-go/pkg/provider/*/roots/*.pem
 .env
 .env.local
 
