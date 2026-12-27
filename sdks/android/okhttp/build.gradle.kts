@@ -17,12 +17,12 @@ kotlin {
 
 dependencies {
     api(project(":core"))
-    api("com.squareup.okhttp3:okhttp:4.12.0")
+    api("com.squareup.okhttp3:okhttp:4.12.1")
 
     testImplementation(kotlin("test"))
     testImplementation(project(":testing"))
-    testImplementation("org.json:json:20240303")
-    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("org.json:json:20261213")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
 
