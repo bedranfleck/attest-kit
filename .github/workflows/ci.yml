@@ -65,7 +65,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.25'
+          go-version: '1.27'
           cache-dependency-path: verifier-go/adapters/${{ matrix.adapter }}/go.sum
 
       - name: Vet & Build
@@ -84,7 +84,7 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.25'
+          go-version: '1.27'
           cache-dependency-path: verifier-go/cmd/attestkit/go.sum
 
       - name: Vet & Test (including Envoy ext_authz hardening)

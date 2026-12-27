@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "ci"
@@ -20,6 +24,10 @@ updates:
     directory: "/verifier-go"
     schedule:
       interval: "weekly"
+    groups:
+      go-core:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "go"
@@ -28,6 +36,10 @@ updates:
     directory: "/verifier-go/adapters/redis"
     schedule:
       interval: "weekly"
+    groups:
+      go-redis-adapter:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "go"
@@ -36,6 +48,10 @@ updates:
     directory: "/verifier-go/adapters/postgres"
     schedule:
       interval: "weekly"
+    groups:
+      go-postgres-adapter:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "go"
@@ -44,14 +60,38 @@ updates:
     directory: "/verifier-go/cmd/attestkit"
     schedule:
       interval: "weekly"
+    groups:
+      go-cli:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "go"
 
+  # Keep Android SDK on a conservative consumer-compatible baseline (Kotlin 2.0.x,
+  # Coroutines 1.9.x, OkHttp 4.x, AGP 8.x) so host apps on Kotlin 2.0–2.5+ and
+  # OkHttp 4/5 can adopt AttestKit without binary metadata or major API breakage.
   - package-ecosystem: "gradle"
     directory: "/sdks/android"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "com.android.library"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "android"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "jvm"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "org.jetbrains.kotlin*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "org.jetbrains.kotlinx:kotlinx-coroutines-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "com.squareup.okhttp3:*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      android-safe-updates:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "android"
