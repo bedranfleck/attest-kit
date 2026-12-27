@@ -28,5 +28,6 @@ vendor/
 .build/
 .swiftpm/
 .gradle/
+.kotlin/
 **/build/
 local.properties

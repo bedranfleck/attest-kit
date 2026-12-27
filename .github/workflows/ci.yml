@@ -38,8 +38,17 @@ jobs:
       - name: Vet (mock build)
         run: go vet -tags attestkit_mock ./...
 
-      - name: Test with race detector (mock integration suite)
-        run: go test -v -race -tags attestkit_mock ./...
+      - name: Test with race detector & coverage gate (mock integration suite)
+        run: |
+          go test -v -race -tags attestkit_mock -coverprofile=coverage.out -coverpkg=./pkg/... ./pkg/...
+          TOTAL=$(go tool cover -func=coverage.out | awk '/^total:/ {gsub(/%/, "", $3); print $3}')
+          echo "Core verifier statement coverage: ${TOTAL}%"
+          {
+            echo "### Core Verifier Library Coverage"
+            echo ""
+            echo "**Total statement coverage (\`verifier-go/pkg/...\`):** \`${TOTAL}%\` (minimum required: \`80.0%\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          awk -v total="$TOTAL" 'BEGIN { if (total + 0 < 80.0) { print "Coverage " total "% is below 80.0% floor" > "/dev/stderr"; exit 1 } }'
 
   adapters:
     name: Storage Adapters (Redis & Postgres)
@@ -81,7 +90,7 @@ jobs:
       - name: Vet & Test (including Envoy ext_authz hardening)
         run: |
           go vet ./...
-          go test -v -race ./...
+          go test -v -race -cover ./...
 
       - name: Build production and mock binaries
         run: |
@@ -230,4 +239,4 @@ jobs:
           gradle-version: '8.9'
 
       - name: Run unit tests & assemble Android libraries
-        run: gradle --no-daemon :core:test :okhttp:test :testing:compileKotlin :key-attestation:assembleDebug :play-integrity:assembleDebug
+        run: gradle --no-daemon :core:test :okhttp:test :play-integrity:testDebugUnitTest :testing:compileKotlin :key-attestation:assembleDebug :play-integrity:assembleDebug
