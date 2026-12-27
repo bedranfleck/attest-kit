@@ -1,0 +1,58 @@
+name: Bug Report
+description: Report a bug in the Go verifier, CLI/proxy, iOS SDK, Android SDK, or spec
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security vulnerabilities should NOT be filed here.** Please use [GitHub Private Vulnerability Reporting](https://github.com/bedranfleck/attest-kit/security/advisories/new) or see `SECURITY.md`.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - verifier-go (core library)
+        - verifier-go/cmd/attestkit (CLI / proxy / Envoy ext_authz)
+        - verifier-go/adapters (Redis / Postgres)
+        - sdks/ios (SwiftPM)
+        - sdks/android (Gradle / Kotlin)
+        - spec / docs / deploy
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Commit SHA
+      placeholder: e.g., main @ 5423e39 or v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment (OS / Device / Go / Xcode / Android API)
+      placeholder: e.g., Pixel 8 (GrapheneOS, Android 15), Go 1.25, iOS 18.2
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug, including any redacted `X-Attest-Error` or `TrustVerdict` output (never paste private keys, HMAC secrets, or raw user JWTs).
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true

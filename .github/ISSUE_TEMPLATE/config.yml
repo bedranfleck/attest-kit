@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/bedranfleck/attest-kit/security/advisories/new
+    about: Privately report cryptographic, replay, or verification vulnerabilities instead of opening a public issue.
+  - name: Documentation & Guides
+    url: https://github.com/bedranfleck/attest-kit/tree/main/docs
+    about: Check the threat model, rollout playbook, Envoy hardening, and GrapheneOS guides first.

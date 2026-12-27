@@ -178,6 +178,10 @@ jobs:
               pathlib.Path("examples/policy.mock.yaml"),
               pathlib.Path("deploy/prometheus/prometheus.yml"),
               pathlib.Path("deploy/envoy/envoy.yaml"),
+              pathlib.Path(".github/dependabot.yml"),
+              pathlib.Path(".github/ISSUE_TEMPLATE/bug_report.yml"),
+              pathlib.Path(".github/ISSUE_TEMPLATE/feature_request.yml"),
+              pathlib.Path(".github/ISSUE_TEMPLATE/config.yml"),
           ]:
               doc = yaml.safe_load(p.read_text(encoding="utf-8"))
               assert isinstance(doc, dict) and len(doc) > 0, f"empty yaml: {p}"

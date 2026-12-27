@@ -1,5 +1,9 @@
 # AttestKit
 
+[![CI](https://github.com/bedranfleck/attest-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/bedranfleck/attest-kit/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/bedranfleck/attest-kit/verifier-go.svg)](https://pkg.go.dev/github.com/bedranfleck/attest-kit/verifier-go)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 **Self-hosted mobile device attestation and anti-fraud verification for iOS & Android — without vendor lock-in.**
 
 AttestKit unifies **Android Hardware Key Attestation** (zero Google Play Services required — including GrapheneOS `verifiedBootKey` allowlists), **iOS App Attest** (Secure Enclave + CMS receipt verification), and **Android Play Integrity Standard** behind a single wire protocol, a single normalized `TrustVerdict`, and a lean Go verifier library + unified sidecar binary.
@@ -81,6 +85,13 @@ attest-kit/
 - [Custom ROMs (GrapheneOS) & Non-GMS Android](docs/custom-roms-grapheneos.md)
 - [Privacy, App Store Review & Play Data Safety](docs/privacy-and-store-review.md)
 - [Mode B Stateless JWKS Recipes (Node & Python)](docs/jwks-recipes.md)
+
+## Community & Security
+
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy (Private Vulnerability Reporting)](SECURITY.md)
+- [Changelog](CHANGELOG.md)
 
 ## License
 
