@@ -22,7 +22,7 @@ jobs:
       run:
         working-directory: verifier-go
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v5
         with:
@@ -61,7 +61,7 @@ jobs:
       run:
         working-directory: verifier-go/adapters/${{ matrix.adapter }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v5
         with:
@@ -80,7 +80,7 @@ jobs:
       run:
         working-directory: verifier-go/cmd/attestkit
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v5
         with:
@@ -162,7 +162,7 @@ jobs:
     name: Spec & Schema Validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate JSON Schemas, Golden Vectors, and YAML Contracts
         run: |
@@ -192,7 +192,7 @@ jobs:
     name: Docker Image Build (Production)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build production distroless image
         run: docker build -t attestkit:ci .
@@ -206,7 +206,7 @@ jobs:
       run:
         working-directory: sdks/ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run SwiftPM tests
         run: swift test --parallel
@@ -219,7 +219,7 @@ jobs:
       run:
         working-directory: sdks/ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run SwiftPM tests on macOS
         run: swift test --parallel
@@ -231,7 +231,7 @@ jobs:
       run:
         working-directory: sdks/android
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v4
         with:
