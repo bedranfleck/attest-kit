@@ -1,0 +1,4 @@
+# Default owner for everything in the repository.
+# With branch protection `require_code_owner_reviews` enabled, PRs require
+# approval from @bedranfleck before merging into main.
+* @bedranfleck
