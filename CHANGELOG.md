@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Redis `SETNX` spent-nonce adapter and Postgres durable `DeviceKeyStore` adapter (atomic 32-bit sliding window + `FOR UPDATE SKIP LOCKED` receipt leases).
   - Unified `attestkit` binary supporting `serve` (HTTP + Envoy `ext_authz` v3 gRPC), `proxy`, `doctor`, `inspect`, and `mock-sign` (mock builds only), plus distroless `Dockerfile` and `docker-compose.yml` quickstart.
 - **Native Mobile SDKs (`sdks/ios/`, `sdks/android/`):**
-  - iOS 16+ SwiftPM SDK (`AttestKitCore` with bundled `PrivacyInfo.xcprivacy`, `AttestKitURLSession` with single-retry `REATTEST_REQUIRED`, and `AttestKitTesting`), with Linux SwiftPM CI compatibility.
+  - iOS 15+ SwiftPM SDK (`AttestKitCore` with bundled `PrivacyInfo.xcprivacy`, `AttestKitURLSession` with single-retry `REATTEST_REQUIRED`, and `AttestKitTesting`), with Linux SwiftPM CI compatibility.
   - Android API 24+ Gradle multi-module Kotlin SDK (`:core`, `:key-attestation` with StrongBox→TEE fallback & Auto Backup exclusion, `:play-integrity` with `AndroidProviderRouter`, `:okhttp`, and `:testing`).
 - **Deployment & Documentation (`deploy/`, `docs/`):**
   - Grafana dashboard JSON, Prometheus scrape config, hardened Envoy `ext_authz` config.

@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "AttestKit",
     platforms: [
-        .iOS(.v16),
+        .iOS(.v15),
         .macOS(.v14),
     ],
     products: [

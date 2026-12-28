@@ -55,7 +55,7 @@ Inspect live Prometheus metrics at `http://localhost:8080/metrics` and ES256 JWK
 
 ## Mobile SDKs
 
-- **iOS 16+ (SwiftPM — `sdks/ios`):** `AttestKitCore` (actor-based single-flight lifecycle, bundled `PrivacyInfo.xcprivacy`, hardened `AfterFirstUnlockThisDeviceOnly` Keychain + uninstall sentinel), `AttestKitURLSession`, and compile-time isolated `AttestKitTesting`.
+- **iOS 15+ (SwiftPM — `sdks/ios`):** `AttestKitCore` (actor-based single-flight lifecycle, bundled `PrivacyInfo.xcprivacy`, hardened `AfterFirstUnlockThisDeviceOnly` Keychain + uninstall sentinel), `AttestKitURLSession`, and compile-time isolated `AttestKitTesting`.
 - **Android API 24+ (Gradle Kotlin — `sdks/android`):** `:core` (pure Kotlin, zero API 26+ deps), `:key-attestation` (StrongBox auto-upgrade on API 28+ → TEE fallback cached per `Build.FINGERPRINT`, 2s `Mutex` serialization, Auto Backup exclusion rules), `:play-integrity` (Standard API + remediation dialogs + GrapheneOS-safe `AndroidProviderRouter`), `:okhttp` (safe replayable body snapshotting + single-retry `REATTEST_REQUIRED`), and `:testing`.
 
 ---
