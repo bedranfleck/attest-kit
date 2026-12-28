@@ -46,6 +46,13 @@ import (
 	"github.com/bedranfleck/attest-kit/verifier-go/pkg/verifier"
 )
 
+// Build-time version metadata injected via -ldflags.
+var (
+	version   = "dev"
+	commit    = "none"
+	buildDate = "unknown"
+)
+
 func main() {
 	if len(os.Args) < 2 {
 		usage()
@@ -66,6 +73,9 @@ func main() {
 		err = runInspect(args)
 	case "mock-sign":
 		err = runMockSign(args)
+	case "version", "--version", "-v":
+		fmt.Printf("attestkit %s (commit %s, built %s, mock=%t)\n", version, commit, buildDate, mock.Enabled)
+		return
 	case "-h", "--help", "help":
 		usage()
 		return
@@ -88,6 +98,7 @@ Usage:
   attestkit proxy     [flags]   Run drop-in transparent HTTP reverse proxy in front of any backend
   attestkit doctor    [flags]   Validate policy YAML, ES256 keys, Redis/Postgres connectivity, and build tags
   attestkit inspect   [flags]   Decode Apple App Attest CBOR or Android Key Attestation X.509 cert into JSON
+  attestkit version             Print version, commit, build date, and mock-tag status
   attestkit mock-sign [flags]   Sign (and optionally send) a Mode A request using the mock provider`)
 }
 

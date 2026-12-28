@@ -18,11 +18,19 @@ AttestKit unifies **Android Hardware Key Attestation** (zero Google Play Service
 
 ---
 
-## Install (Go Library)
+## Install
 
+**Go core verifier library:**
 ```bash
-go get github.com/bedranfleck/attest-kit/verifier-go
+go get github.com/bedranfleck/attest-kit/verifier-go@v0.1.0
 ```
+
+**Sidecar / Proxy Docker image (multi-arch `linux/amd64` & `linux/arm64`):**
+```bash
+docker pull ghcr.io/bedranfleck/attest-kit:0.1.0
+```
+
+Prebuilt static binaries (`linux`, `darwin`, `windows`) and SHA-256 checksums are attached to every [GitHub Release](https://github.com/bedranfleck/attest-kit/releases).
 
 ## 5-Minute Quickstart (Mock Mode)
 
